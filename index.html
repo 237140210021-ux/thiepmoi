@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiệp Mời Tốt Nghiệp - The Final Match 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #f5c518;
+      --gold-dark: #c99a00;
+      --navy: #0a1128;
+      --card-bg: rgba(10, 17, 40, 0.85);
+      --text-light: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+      /* THAY LINK ẢNH EM TRAI BẠN VÀO ĐÂY (VD: url('./anh-em-trai.jpg')) */
+      background:
+        linear-gradient(135deg, rgba(6, 10, 25, 0.85), rgba(10, 17, 40, 0.78)),
+        url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat fixed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 80px;
+    }
+
+    /* MÀN HÌNH CHỜ KICK-OFF */
+    .kickoff-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.9), rgba(2, 6, 23, 0.98));
+      backdrop-filter: blur(10px);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    .kickoff-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .kickoff-title {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(2.2rem, 7vw, 4.5rem);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      line-height: 1.1;
+    }
+
+    .kickoff-title span { color: var(--gold); }
+
+    .kickoff-sub {
+      color: #cbd5e1;
+      font-size: 1rem;
+      max-width: 480px;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .kickoff-btn {
+      background: linear-gradient(135deg, var(--gold), #e0a800);
+      color: #000;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 38px;
+      font-family: 'Anton', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 0 35px rgba(245, 197, 24, 0.55);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 25px rgba(245, 197, 24, 0.45); }
+      50% { box-shadow: 0 0 48px rgba(245, 197, 24, 0.85); }
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+      max-width: 800px;
+      z-index: 2;
+    }
+
+    .badge-cr7 {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--gold), #ffe066);
+      color: #000;
+      font-weight: 800;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+      line-height: 1.1;
+    }
+
+    header h1 span { color: var(--gold); }
+
+    header p {
+      margin-top: 8px;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    /* --- THIỆP MỜI DẠNG VÉ VIP (MATCHDAY E-TICKET) --- */
+    .ticket-card {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: 1.6fr 0.75fr;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 34px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
+      position: relative;
+      z-index: 2;
+    }
+
+    .ticket-left {
+      padding: 26px 30px;
+      border-right: 2px dashed rgba(245, 197, 24, 0.5);
+      position: relative;
+    }
+
+    /* Hai vết cắt nửa hình tròn tạo cảm giác cuống vé thật */
+    .ticket-left::before,
+    .ticket-left::after {
+      content: "";
+      position: absolute;
+      right: -11px;
+      width: 20px;
+      height: 20px;
+      background: #080d1e;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      z-index: 4;
+    }
+    .ticket-left::before { top: -12px; }
+    .ticket-left::after { bottom: -12px; }
+
+    .ticket-top-label {
+      font-size: 0.75rem;
+      letter-spacing: 2.5px;
+      color: var(--gold);
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .guest-invite {
+      font-size: 1rem;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .guest-invite strong {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.8rem;
+      color: var(--gold);
+      margin-left: 6px;
+    }
+
+    .matchup {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      letter-spacing: 1px;
+      margin-bottom: 18px;
+      line-height: 1.2;
+    }
+
+    .matchup span {
+      color: var(--gold);
+      font-size: 1.2rem;
+      margin: 0 8px;
+    }
+
+    .ticket-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 18px;
+      font-size: 0.9rem;
+    }
+
+    .ticket-meta div strong {
+      display: block;
+      font-size: 0.7rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
+
+    .ticket-right {
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(245, 197, 24, 0.14), rgba(15, 23, 42, 0.9));
+    }
+
+    .jersey-num {
+      font-family: 'Anton', sans-serif;
+      font-size: 3.4rem;
+      color: var(--gold);
+      line-height: 1;
+      text-shadow: 0 4px 16px rgba(245, 197, 24, 0.4);
+    }
+
+    .seat-label {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin: 6px 0 14px;
+    }
+
+    .barcode {
+      width: 85%;
+      height: 44px;
+      background: repeating-linear-gradient(
+        to right,
+        #fff 0px, #fff 3px,
+        transparent 3px, transparent 6px,
+        #fff 6px, #fff 7px,
+        transparent 7px, transparent 11px,
+        #fff 11px, #fff 14px,
+        transparent 14px, transparent 16px
+      );
+      border-radius: 4px;
+      opacity: 0.9;
+      margin-bottom: 12px;
+    }
+
+    .map-link-btn {
+      display: inline-block;
+      background: var(--gold);
+      color: #000;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Layout 2 cột: Form lời chúc & Quả bóng */
+    .main-container {
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 32px;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 197, 24, 0.35);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .form-title {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .form-group { margin-bottom: 12px; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      margin-bottom: 5px;
+      color: #cbd5e1;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #e0a800);
+      color: #000;
+      box-shadow: 0 6px 20px rgba(245, 197, 24, 0.35);
+    }
+
+    .btn-qr {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(245, 197, 24, 0.5);
+    }
+
+    /* QUẢ BÓNG GHÉP MẢNH TỰ CO GIÃN */
+    .ball-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ball-wrapper {
+      position: relative;
+      width: min(92vw, 490px);
+      height: min(92vw, 490px);
+      border-radius: 50%;
+      padding: 10px;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #cbd5e1 45%, #1e293b 100%);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.75),
+        inset -20px -25px 45px rgba(0, 0, 0, 0.55),
+        inset 15px 15px 30px rgba(255, 255, 255, 0.4);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ball-wrapper::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.45) 100%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .ball-mosaic {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: grid;
+      gap: 4px;
+      background: #0f172a;
+      border: 3px solid rgba(255, 255, 255, 0.6);
+      position: relative;
+      z-index: 1;
+    }
+
+    .patch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 8px;
+      cursor: pointer;
+      transition: filter 0.25s ease;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .patch:hover { filter: brightness(1.15); }
+    .patch.light { background: linear-gradient(145deg, #f8fafc, #e2e8f0); color: #0f172a; }
+    .patch.dark { background: linear-gradient(145deg, #111827, #020617); color: #f8fafc; }
+
+    .patch-msg {
+      font-weight: 500;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .patch-sign {
+      font-family: 'Dancing Script', cursive;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 95%;
+    }
+
+    .patch.dark .patch-sign { color: var(--gold); }
+    .patch.light .patch-sign { color: #b45309; }
+
+    .ball-caption {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* Nút nổi góc dưới */
+    .floating-qr-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #000;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(245, 197, 24, 0.45);
+      z-index: 20;
+    }
+
+    .floating-music-btn {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Modal chung */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    .modal-box {
+      background: #0f172a;
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      max-width: 400px;
+      width: 100%;
+      padding: 26px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .modal-wish-text { font-size: 1.15rem; line-height: 1.5; margin: 12px 0 16px; color: #f8fafc; }
+    .modal-wish-sign { font-family: 'Dancing Script', cursive; font-size: 2rem; color: var(--gold); }
+
+    .qr-img {
+      width: 220px;
+      height: 220px;
+      object-fit: contain;
+      background: #fff;
+      padding: 10px;
+      border-radius: 14px;
+      margin: 14px auto;
+      display: block;
+    }
+
+    .bank-details {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .copy-toast { color: #4ade80; font-size: 0.82rem; margin-top: 6px; min-height: 18px; }
+
+    @media (max-width: 860px) {
+      .ticket-card { grid-template-columns: 1fr; }
+      .ticket-left {
+        border-right: none;
+        border-bottom: 2px dashed rgba(245, 197, 24, 0.5);
+      }
+      .ticket-left::before, .ticket-left::after { display: none; }
+      .main-container { grid-template-columns: 1fr; }
+      .ball-stage { order: -1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MÀN HÌNH CHỜ KICK-OFF -->
+  <div class="kickoff-overlay" id="kickoffOverlay">
+    <div class="badge-cr7">⚽ CR7 EDITION • CLASS OF 2026</div>
+    <h1 class="kickoff-title">READY FOR<br><span>THE FINAL MATCH?</span></h1>
+    <p class="kickoff-sub">
+      Chạm vào nút bên dưới để mở Thiệp Mời Tốt Nghiệp và để lại chữ ký của bạn trên trái bóng kỷ niệm!
+    </p>
+    <button class="kickoff-btn" onclick="startKickoff()">NHẤN ĐỂ KICK-OFF ⚽</button>
+  </div>
+
+  <!-- FILE ÂM THANH -->
+  <audio id="bgMusic" loop preload="auto"><source src="./nhac-nen.mp3" type="audio/mpeg"></audio>
+  <audio id="wishSfx" preload="auto"><source src="./siuuu.mp3" type="audio/mpeg"></audio>
+
+  <header>
+    <div class="badge-cr7">⚽ MATCHDAY E-TICKET • CLASS OF 2026</div>
+    <h1>THIỆP MỜI <span>LỄ TỐT NGHIỆP</span></h1>
+    <p>Hân hạnh đón tiếp bạn tới chung vui và ký tên lên trái bóng kỷ niệm!</p>
+  </header>
+
+  <!-- THIỆP MỜI VIP (MATCHDAY E-TICKET) -->
+  <section class="ticket-card">
+    <div class="ticket-left">
+      <div class="ticket-top-label">🎟️ VÉ VÀO SÂN HẠNG VIP • THE FINAL MATCH</div>
+      <div class="guest-invite">
+        Trân trọng kính mời: <strong id="guestNameDisplay">Quý khách / Đồng đội</strong>
+      </div>
+      <div class="matchup">
+        MINH QUÂN <span>VS</span> TRƯỞNG THÀNH
+      </div>
+      <div class="ticket-meta">
+        <div><strong>📅 Ngày thi đấu</strong>Chủ nhật, 20/06/2026</div>
+        <div><strong>⏰ Giờ bóng lăn</strong>08:30 Sáng</div>
+        <div><strong>🏟️ Sân vận động</strong>Hội trường lớn Trường ĐH</div>
+        <div><strong>👕 Dress code</strong>Lịch sự / Áo đấu CR7</div>
+      </div>
+    </div>
+    <div class="ticket-right">
+      <div class="jersey-num">#07</div>
+      <div class="seat-label">KHÁN ĐÀI VIP • CỔNG 07</div>
+      <div class="barcode"></div>
+      <!-- THAY LINK GOOGLE MAPS ĐỊA ĐIỂM TỔ CHỨC VÀO ĐÂY -->
+      <a class="map-link-btn" href="https://maps.google.com" target="_blank" rel="noopener">📍 Mở Google Maps</a>
+    </div>
+  </section>
+
+  <!-- KHU VỰC GỬI LỜI CHÚC & QUẢ BÓNG KỶ NIỆM -->
+  <main class="main-container">
+    <section class="panel">
+      <h2 class="form-title">✍️ KÝ TÊN LÊN TRÁI BÓNG</h2>
+      <p style="font-size:0.85rem; color:#cbd5e1; margin-bottom:14px;">
+        Dù đến trực tiếp hay cổ vũ từ xa, hãy để lại lời chúc để ghép thành một mảnh trên trái bóng của em nhé!
+      </p>
+      <form id="wishForm">
+        <div class="form-group">
+          <label for="senderName">Tên / Chữ ký của bạn</label>
+          <input type="text" id="senderName" placeholder="VD: Anh Hai, Hội đá bóng K65..." required maxlength="30" />
+        </div>
+        <div class="form-group">
+          <label for="wishText">Lời chúc tốt nghiệp</label>
+          <textarea id="wishText" rows="3" placeholder="VD: Chúc mừng tốt nghiệp! Ra trường sự nghiệp bùng nổ như CR7 nhé! SIUUU!" required maxlength="180"></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">⚽ Ghép vào quả bóng</button>
+          <button type="button" class="btn btn-qr" onclick="openQrModal()">🎁 Quà / QR ở xa</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="ball-stage">
+      <div class="ball-wrapper">
+        <div class="ball-mosaic" id="ballMosaic"></div>
+      </div>
+      <div class="ball-caption" id="wishCounter">Đang có 0 chữ ký trên quả bóng kỷ niệm</div>
+    </section>
+  </main>
+
+  <button class="floating-music-btn" id="musicBtn" onclick="toggleMusic()">🔇 Bật nhạc</button>
+  <button class="floating-qr-btn" onclick="openQrModal()">🏆 Bơm quỹ chuyển nhượng (QR)</button>
+
+  <!-- Modal xem chi tiết lời chúc -->
+  <div class="modal-backdrop" id="wishModal" onclick="if(event.target===this) closeWishModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeWishModal()">&times;</button>
+      <div style="font-size: 0.75rem; letter-spacing: 2px; color: var(--gold); text-transform: uppercase;">Lưu bút kỷ niệm</div>
+      <p class="modal-wish-text" id="modalWishText"></p>
+      <div class="modal-wish-sign" id="modalWishSign"></div>
+    </div>
+  </div>
+
+  <!-- Modal QR Chuyển khoản -->
+  <div class="modal-backdrop" id="qrModal" onclick="if(event.target===this) closeQrModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeQrModal()">&times;</button>
+      <h3 style="font-family:'Anton',sans-serif; font-size:1.5rem; color:var(--gold); letter-spacing:1px;">
+        BƠM QUỸ CHUYỂN NHƯỢNG
+      </h3>
+      <p style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">
+        Ở xa không ra sân cùng được? Gửi chút "thể lực" chúc mừng em nhé!
+      </p>
+      <img
+        class="qr-img"
+        src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=ChucMungTotNghiep_MinhQuan_CR7"
+        alt="Mã QR chuyển khoản"
+      />
+      <div class="bank-details">
+        <strong>Ngân hàng:</strong> MB Bank (hoặc Vietcombank)<br/>
+        <strong>Số tài khoản:</strong> <span id="stkNumber">0123456789</span><br/>
+        <strong>Chủ TK:</strong> NGUYEN MINH QUAN<br/>
+        <strong>Nội dung:</strong> [Tên bạn] + Mừng tốt nghiệp SIUUU
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="copyStk()">Copy số tài khoản</button>
+      <div class="copy-toast" id="copyToast"></div>
+    </div>
+  </div>
+
+  <script>
+    // Tự động lấy tên khách mời từ URL (?khach=Ten+Khach)
+    const params = new URLSearchParams(window.location.search);
+    const guest = params.get('khach');
+    if (guest) {
+      document.getElementById('guestNameDisplay').textContent = guest;
+      document.getElementById('senderName').value = guest;
+    }
+
+    const bgMusic = document.getElementById('bgMusic');
+    const wishSfx = document.getElementById('wishSfx');
+    const musicBtn = document.getElementById('musicBtn');
+    const kickoffOverlay = document.getElementById('kickoffOverlay');
+    let isPlaying = false;
+
+    function startKickoff() {
+      kickoffOverlay.classList.add('hidden');
+      bgMusic.volume = 0.45;
+      bgMusic.play().then(() => {
+        isPlaying = true;
+        musicBtn.textContent = '🔊 Tắt nhạc';
+      }).catch(() => {
+        isPlaying = false;
+        musicBtn.textContent = '🔇 Bật nhạc';
+      });
+      playShortChime();
+    }
+
+    function toggleMusic() {
+      if (isPlaying) {
+        bgMusic.pause();
+        musicBtn.textContent = '🔇 Bật nhạc';
+      } else {
+        bgMusic.play().catch(() => {});
+        musicBtn.textContent = '🔊 Tắt nhạc';
+      }
+      isPlaying = !isPlaying;
+    }
+
+    function playWishSound() {
+      wishSfx.currentTime = 0;
+      wishSfx.volume = 0.85;
+      wishSfx.play().catch(() => { playShortChime(); });
+    }
+
+    function playShortChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.18, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.35);
+        });
+      } catch (e) {}
+    }
+
+    const defaultWishes = [
+      { name: "Gia đình", text: "Chúc con trai tốt nghiệp rực rỡ, vững bước trên chặng đường mới và luôn giữ đam mê bóng đá!" },
+      { name: "Đội bóng K65", text: "Chúc mừng tiền đạo số 7 ra trường! Cuối tuần nhớ ra sân khao anh em nhé. SIUUU!" },
+      { name: "Minh Anh", text: "Ra trường kiếm nhiều tiền, đá giải nào vô địch giải đó nha bạn ơi!" },
+      { name: "Anh Hai", text: "Từ sinh viên năm nhất đến cử nhân, tự hào về em! Cứ tự tin như CR7 trước chấm phạt đền." }
+    ];
+
+    let wishes = JSON.parse(localStorage.getItem('grad_ball_wishes')) || defaultWishes;
+    const ballMosaic = document.getElementById('ballMosaic');
+    const wishCounter = document.getElementById('wishCounter');
+
+    function renderBall() {
+      const n = wishes.length;
+      wishCounter.textContent = `Đang có ${n} chữ ký trên quả bóng kỷ niệm`;
+
+      const cols = Math.ceil(Math.sqrt(n));
+      const rows = Math.ceil(n / cols);
+
+      ballMosaic.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      ballMosaic.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+      const msgFontSize = Math.max(0.58, Math.min(1.05, 2.0 / cols));
+      const signFontSize = Math.max(0.85, Math.min(1.6, 3.0 / cols));
+      const maxLines = cols <= 2 ? 5 : cols <= 3 ? 3 : 2;
+
+      ballMosaic.innerHTML = '';
+
+      wishes.forEach((item, index) => {
+        const patch = document.createElement('div');
+        const row = Math.floor(index / cols);
+        const col = index % cols;
+        const isDark = (row + col) % 2 === 0;
+
+        patch.className = `patch ${isDark ? 'dark' : 'light'}`;
+        patch.innerHTML = `
+          <div class="patch-msg" style="font-size:${msgFontSize}rem; -webkit-line-clamp:${maxLines};">
+            "${escapeHtml(item.text)}"
+          </div>
+          <div class="patch-sign" style="font-size:${signFontSize}rem;">
+            ~ ${escapeHtml(item.name)}
+          </div>
+        `;
+        patch.onclick = () => openWishModal(item);
+        ballMosaic.appendChild(patch);
+      });
+    }
+
+    document.getElementById('wishForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('senderName');
+      const textInput = document.getElementById('wishText');
+      const name = nameInput.value.trim();
+      const text = textInput.value.trim();
+      if (!name || !text) return;
+
+      wishes.push({ name, text });
+      localStorage.setItem('grad_ball_wishes', JSON.stringify(wishes));
+
+      nameInput.value = '';
+      textInput.value = '';
+      renderBall();
+      playWishSound();
+    });
+
+    function openWishModal(item) {
+      document.getElementById('modalWishText').textContent = `"${item.text}"`;
+      document.getElementById('modalWishSign').textContent = `~ ${item.name}`;
+      document.getElementById('wishModal').classList.add('active');
+    }
+    function closeWishModal() { document.getElementById('wishModal').classList.remove('active'); }
+
+    function openQrModal() {
+      document.getElementById('copyToast').textContent = '';
+      document.getElementById('qrModal').classList.add('active');
+    }
+    function closeQrModal() { document.getElementById('qrModal').classList.remove('active'); }
+
+    function copyStk() {
+      const stk = document.getElementById('stkNumber').textContent.trim();
+      navigator.clipboard.writeText(stk).then(() => {
+        document.getElementById('copyToast').textContent = '✅ Đã copy số tài khoản!';
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+    }
+
+    renderBall();
+  </script>
+</body>
+</html>
